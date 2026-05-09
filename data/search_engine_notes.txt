@@ -1,0 +1,7 @@
+Fashion design and engineering are closely related.
+
+Machine learning improves recommendation systems.
+
+Search engines use indexing techniques to retrieve information quickly.
+
+Elasticsearch supports fuzzy queries and wildcard search.

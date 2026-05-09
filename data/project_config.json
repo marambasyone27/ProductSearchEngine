@@ -1,0 +1,20 @@
+{
+  "project_info": {
+    "title": "Mini Search Engine 2026",
+    "lead_engineer": "Maramiroo",
+    "version": "1.0.4",
+    "status": "Final Stage"
+  },
+  "supported_formats": ["PDF", "TXT", "CSV", "JSON", "XLSX"],
+  "features": [
+    {"id": 1, "name": "Boolean Search", "description": "Support for AND, OR, NOT operators"},
+    {"id": 2, "name": "Fuzzy Matching", "description": "Handling typos using Levenshtein distance"},
+    {"id": 3, "name": "Highlighting", "description": "Visual feedback for matching terms"},
+    {"id": 4, "name": "Paging", "description": "5 results per page navigation"}
+  ],
+  "indexing_rules": {
+    "max_file_size_mb": 10,
+    "folder_path": "./data/",
+    "recursive": false
+  }
+}

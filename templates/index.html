@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Search Engine</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Mini Search Engine</h1>
+
+        <div class="section">
+            <h3>1. Build/Rebuild Index</h3>
+            <p>Pick formats to include before indexing:</p>
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="format-opt" value=".pdf" checked> PDF</label>
+                <label><input type="checkbox" class="format-opt" value=".txt" checked> TXT</label>
+                <label><input type="checkbox" class="format-opt" value=".csv" checked> CSV</label>
+                <label><input type="checkbox" class="format-opt" value=".xlsx" checked> Excel</label>
+                <label><input type="checkbox" class="format-opt" value=".json" checked> JSON</label>
+            </div>
+            <button onclick="buildIndex()" id="buildBtn">Start Indexing</button>
+            <div id="buildStatus" class="status-msg"></div>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h3>2. Search</h3>
+            <div class="search-box">
+                <input type="text" id="query" placeholder="Type your query (e.g. fashion AND blue)...">
+                <button onclick="performSearch(1)">Search</button>
+            </div>
+
+            <div class="filters">
+                <label>File Type: 
+                    <select id="filterType">
+                        <option value="">All</option>
+                        <option value="pdf">PDF</option>
+                        <option value="txt">TXT</option>
+                        <option value="csv">CSV</option>
+                        <option value="xlsx">Excel</option>
+                        <option value="json">JSON</option>
+                    </select>
+                </label>
+                <label>Modified From: <input type="date" id="startDate"></label>
+                <label>To: <input type="date" id="endDate"></label>
+            </div>
+        </div>
+
+        <div id="suggestion" class="suggestion-area"></div>
+
+        <div class="section stats-container">
+            <h3>Index Statistics</h3>
+            <button onclick="updateStats()" class="btn-stats">View/Refresh Stats</button>
+            <div id="stats" class="stats-box">
+                </div>
+        </div>
+
+        <hr>
+
+        <div id="results" class="results-container"></div>
+
+        <div id="pagination" class="pagination"></div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

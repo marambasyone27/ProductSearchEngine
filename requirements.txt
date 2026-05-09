@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+elasticsearch
+pandas
+python-multipart
+PyPDF2 
+openpyxl
