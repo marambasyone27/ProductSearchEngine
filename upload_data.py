@@ -9,7 +9,7 @@ from elasticsearch import (
     helpers
 )
 
-# Elasticsearch connection
+
 es = Elasticsearch(
     "https://my-elasticsearch-project-c2a1e9.es.us-central1.gcp.elastic.cloud:443",
     api_key="YXY3ZUNaNEJPZ1Q2R2dyd1ltOGk6QUI5ZWs1aWR6QnFoeF90cFJ2cDlDUQ=="
@@ -17,7 +17,7 @@ es = Elasticsearch(
 DATA_FOLDER = "data/"
 
 
-# extract text from files
+
 def extract_text(file_path):
 
     ext = (
@@ -29,7 +29,7 @@ def extract_text(file_path):
 
     try:
 
-        # txt
+      
         if ext == ".txt":
 
             with open(
@@ -40,7 +40,6 @@ def extract_text(file_path):
 
                 content = f.read()
 
-        # pdf
         elif ext == ".pdf":
 
             reader = PdfReader(file_path)
@@ -52,21 +51,18 @@ def extract_text(file_path):
                 if text:
                     content += text
 
-        # csv
         elif ext == ".csv":
 
             df = pd.read_csv(file_path)
 
             content = df.to_string()
 
-        # excel
         elif ext == ".xlsx":
 
             df = pd.read_excel(file_path)
 
             content = df.to_string()
 
-        # json
         elif ext == ".json":
 
             with open(
@@ -88,7 +84,6 @@ def extract_text(file_path):
     return content
 
 
-# upload files
 def upload_files(selected_formats):
 
     if not os.path.exists(DATA_FOLDER):
@@ -116,17 +111,14 @@ def upload_files(selected_formats):
                 .replace(".", "")
             )
 
-            # filter selected formats
             if ext not in [
                 f.replace(".", "")
                 for f in selected_formats
             ]:
                 continue
 
-            # extract content
             text = extract_text(file_path)
 
-            # modification date
             mod_time = os.path.getmtime(
                 file_path
             )
@@ -150,6 +142,11 @@ def upload_files(selected_formats):
 
             actions.append(doc)
 
+    by_type = {}
+    for a in actions:
+        t = a["_source"]["file_type"]
+        by_type[t] = by_type.get(t, 0) + 1
+
     if actions:
 
         helpers.bulk(es, actions)
@@ -161,6 +158,8 @@ def upload_files(selected_formats):
     else:
 
         print("No files found")
+
+    return {"total": len(actions), "by_type": by_type}
 
 
 if __name__ == "__main__":

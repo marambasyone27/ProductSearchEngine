@@ -60,7 +60,12 @@ async function updateStats() {
         
         console.log("Stats Data Received:", stats); 
 
-        const totalDocs = stats.total_indexed_documents || stats.total_docs || 0;
+        const totalDocs = stats.total_indexed_documents || 0;
+
+        if (stats.error || totalDocs === 0) {
+            document.getElementById('stats').innerHTML = '<p style="color:#888;">No index built yet. Pick formats above and click <strong>Start Indexing</strong>.</p>';
+            return;
+        }
 
         const breakdown = stats.breakdown_by_file_type || stats.file_types || [];
         let typeHtml = "No data";
@@ -94,13 +99,13 @@ async function updateStats() {
 async function buildIndex() {
     const btn = document.getElementById('buildBtn');
     const status = document.getElementById('buildStatus');
-    const statsDiv = document.getElementById('stats'); // ضيفي ده
+    const statsDiv = document.getElementById('stats'); 
 
     const selectedFormats = Array.from(document.querySelectorAll('.format-opt:checked')).map(cb => cb.value);
 
     btn.disabled = true;
     status.innerText = "Indexing in progress... please wait.";
-    statsDiv.style.opacity = "0.5"; // خلي الإحصائيات باهتة كإنها بتتحمل
+    statsDiv.style.opacity = "0.5"; 
 
     const response = await fetch('http://127.0.0.1:8000/build_index', {
         method: 'POST',
@@ -109,9 +114,13 @@ async function buildIndex() {
     });
 
     if (response.ok) {
-        status.innerText = "Index built successfully!";
-        await updateStats(); // استني الإحصائيات تتحدث
-        statsDiv.style.opacity = "1"; // رجعيها واضحة تاني
+        const result = await response.json();
+        const byType = Object.entries(result.by_type)
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(', ');
+        status.innerHTML = ` Index built successfully with <strong>${result.total_files} file(s)</strong> indexed — (${byType})`;
+        await updateStats();
+        statsDiv.style.opacity = "1";
     } else {
         status.innerText = "Error building index.";
         statsDiv.style.opacity = "1";
@@ -126,16 +135,13 @@ function renderPagination(total, current) {
     const nav = document.getElementById('pagination');
     const totalPages = Math.ceil(total / 5); 
     
-    // لو مفيش نتايج خالص، امسحي الـ pagination
     if (total === 0) {
         nav.innerHTML = ''; 
         return;
     }
 
-    // هنا بنعرض رقم الصفحة حتى لو هي صفحة واحدة
     let html = `<span style="margin-right: 15px;">Page <strong>${current}</strong> of <strong>${totalPages}</strong></span>`;
     
-    // زراير التنقل تظهر بس لو فيه أكتر من صفحة
     if (current > 1) {
         html += `<button onclick="performSearch(${current - 1})" style="padding: 5px 10px; cursor: pointer;">Prev</button> `;
     }

@@ -18,23 +18,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# Elasticsearch connection
 es = Elasticsearch(
     "https://my-elasticsearch-project-c2a1e9.es.us-central1.gcp.elastic.cloud:443",
     api_key="YXY3ZUNaNEJPZ1Q2R2dyd1ltOGk6QUI5ZWs1aWR6QnFoeF90cFJ2cDlDUQ==",
     request_timeout=60
 )
 
-# Home page
 @app.get("/")
 def home():
     return FileResponse("templates/index.html")
 
 
-# Build index request model
 class BuildRequest(BaseModel):
     formats: list[str]
 
@@ -45,13 +41,13 @@ def build_index(request: BuildRequest):
     if es.indices.exists(index=index_name):
         es.indices.delete(index=index_name)
 
-    # إعدادات الـ Analyzer لاستبعاد الكلمات التافهة والأرقام
+  
     settings = {
         "settings": {
             "analysis": {
               "analyzer": {
     "my_analyzer": {
-        "tokenizer": "letter", # هيسيب الحروف بس ويمسح الأرقام والرموز
+        "tokenizer": "letter", 
         "filter": ["lowercase", "english_stop"]
     }
 },
@@ -67,7 +63,7 @@ def build_index(request: BuildRequest):
             "properties": {
                 "content": {
                     "type": "text",
-                    "analyzer": "my_analyzer", # ربط المحتوى بالـ analyzer المنظف
+                    "analyzer": "my_analyzer", 
                     "fielddata": True 
                 },
                 "file_type": {
@@ -80,11 +76,14 @@ def build_index(request: BuildRequest):
     }
     
     es.indices.create(index=index_name, body=settings)
-    upload_data.upload_files(request.formats)
-    return {"message": "Index built successfully"}
+    summary=upload_data.upload_files(request.formats)
+    return {
+        "message": "Index built successfully",
+        "total_files": summary["total"],
+        "by_type": summary["by_type"]
+    }
 
 
-# Search endpoint
 @app.get("/search")
 def search(
     q: str,
@@ -107,7 +106,6 @@ def search(
 
     filters = []
 
-    # file type filter
     if file_type:
         filters.append({
             "term": {
@@ -115,7 +113,6 @@ def search(
             }
         })
 
-    # date filter
     if start_date or end_date:
 
         date_range = {}
@@ -142,7 +139,6 @@ def search(
             }
         },
 
-        # highlighting
         "highlight": {
             "fields": {
                 "content": {
@@ -156,7 +152,6 @@ def search(
             }
         },
 
-        # did you mean
         "suggest": {
             "text": q,
             "simple_phrase": {
@@ -214,14 +209,12 @@ def search(
         return {"error": str(e)}
 
 
-# Stats endpoint
 @app.get("/stats")
 def get_stats():
     try:
-        # 1. جلب العدد الكلي للمستندات
         count_res = es.count(index="documents")
 
-        # 2. جلب تقسيم أنواع الملفات + أهم 10 كلمات متكررة
+      
         agg_res = es.search(
             index="documents",
             body={
@@ -234,8 +227,8 @@ def get_stats():
                     },
                     "top_terms": {
                         "terms": {
-                            "field": "content", # بنسحب الكلمات من محتوى الملفات
-                            "size": 10          # أهم 10 كلمات
+                            "field": "content",
+                            "size": 10          
                         }
                     }
                 }
